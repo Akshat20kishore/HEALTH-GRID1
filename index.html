@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthGrid - Enterprise Lifetime Health Record & Intelligence Node</title>
+  <meta name="description" content="Secure, enterprise-grade unified lifetime medical history aggregator with proactive health management, document OCR scanning, and Indian emergency ambulance integration.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+
+  <!-- Security Ticker -->
+  <div class="security-ticker">
+    <div class="ticker-content">
+      <span class="badge badge-pulse"><i data-lucide="shield-check"></i> ZERO-KNOWLEDGE VAULT ACTIVE</span>
+      <span class="ticker-item"><i data-lucide="lock"></i> End-to-End AES-256 & Quantum-Resistant Encryption</span>
+      <span class="ticker-item"><i data-lucide="siren"></i> Indian National Emergency Services (108 / 112) Sync</span>
+      <span class="ticker-item"><i data-lucide="cpu"></i> AI Continuous Health Optimization Engine</span>
+    </div>
+  </div>
+
+  <!-- Header Bar -->
+  <header class="main-header">
+    <div class="logo-container" onclick="showAuthGateway()" style="cursor:pointer;" title="Return to Portal Gateway">
+      <div class="logo-icon">
+        <i data-lucide="activity"></i>
+        <div class="logo-glow"></div>
+      </div>
+      <div class="logo-text">
+        <h1>Health<span class="text-gradient">Grid</span></h1>
+        <span class="sub-logo">Enterprise Lifetime Record Node</span>
+      </div>
+    </div>
+
+    <!-- Active Session Controls (Visible when logged in) -->
+    <div id="session-controls" class="session-controls hidden">
+      <div class="user-profile-badge">
+        <img id="session-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Session Avatar" class="avatar-img">
+        <div class="profile-info">
+          <span class="profile-name" id="session-user-name">Sarah Jenkins</span>
+          <span class="profile-id" id="session-user-role"><i data-lucide="user"></i> Patient Vault</span>
+        </div>
+      </div>
+
+      <button class="btn btn-emergency" onclick="triggerEmergencyPortal()">
+        <i data-lucide="alert-triangle"></i> 108 SOS
+      </button>
+
+      <button class="btn btn-secondary btn-sm" onclick="logoutSession()">
+        <i data-lucide="log-out"></i> Secure Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- Notification Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- MAIN APPLICATION CONTAINER -->
+  <main class="app-container">
+
+    <!-- ==================== AUTHENTICATION GATEWAY SCREEN ==================== -->
+    <section id="auth-gateway" class="portal-view active-view">
+      <div class="auth-hero">
+        <div class="auth-title-box">
+          <span class="hero-kicker"><i data-lucide="shield"></i> SECURE IDENTITY ACCESS GATEWAY</span>
+          <h2>Select Portal Authentication Node</h2>
+          <p>HealthGrid enforces role-based zero-trust encryption. Please authenticate using your verified credentials.</p>
+        </div>
+
+        <div class="auth-cards-grid">
+          <!-- Patient Login Card -->
+          <div class="auth-card glass-card">
+            <div class="auth-card-icon patient-icon">
+              <i data-lucide="user-check"></i>
+            </div>
+            <h3>Patient Health Vault Access</h3>
+            <p>Access your encrypted lifetime record from birth to present, proactive health reminders, and digital health passport.</p>
+            
+            <div class="form-group margin-top-md">
+              <label class="form-label">Select Patient Account</label>
+              <select id="patient-login-select" class="select-input select-block">
+                <option value="sarahJenkins">Sarah Jenkins (ID: HG-8904-2026)</option>
+                <option value="davidMiller">David Miller (ID: HG-4019-2026)</option>
+                <option value="arjunSharma">Arjun Sharma (ID: HG-9108-2026)</option>
+              </select>
+            </div>
+
+            <button class="btn btn-primary btn-block btn-lg margin-top-md" onclick="loginAsPatient()">
+              <i data-lucide="key-round"></i> Authenticate Patient Vault
+            </button>
+          </div>
+
+          <!-- Doctor / Provider Login Card -->
+          <div class="auth-card glass-card highlight-card">
+            <div class="auth-card-icon doctor-icon">
+              <i data-lucide="stethoscope"></i>
+            </div>
+            <h3>Licensed Provider Workspace</h3>
+            <p>For credentialed physicians to manage assigned patient rosters, query FHIR nodes, and issue digital e-prescriptions.</p>
+            
+            <div class="form-group margin-top-md">
+              <label class="form-label">Provider Credentials</label>
+              <input type="text" class="input-text select-block" value="Dr. Alexander Wright, MD (NPI: 1982736450)" readonly>
+            </div>
+
+            <button class="btn btn-purple btn-block btn-lg margin-top-md" onclick="loginAsDoctor()">
+              <i data-lucide="shield-check"></i> Login to Doctor Portal
+            </button>
+          </div>
+
+          <!-- Audit Ledger Card -->
+          <div class="auth-card glass-card">
+            <div class="auth-card-icon ledger-icon">
+              <i data-lucide="database"></i>
+            </div>
+            <h3>Security & Audit Ledger</h3>
+            <p>Public verification portal to inspect real-time HIPAA compliance logs, latency SLA, and block confirmations.</p>
+
+            <button class="btn btn-secondary btn-block btn-lg margin-top-md" onclick="loginAsLedger()">
+              <i data-lucide="activity"></i> View Audit Trail
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==================== PATIENT PORTAL (SECURE ACCESS) ==================== -->
+    <section id="patient-portal" class="portal-view">
+
+      <!-- Patient Header Banner -->
+      <div class="dashboard-hero">
+        <div class="hero-card">
+          <div class="hero-main">
+            <span class="hero-kicker"><i data-lucide="sparkles"></i> PERSONAL LIFETIME HEALTH VAULT</span>
+            <h2 id="patient-hero-name">Welcome back, Sarah</h2>
+            <p>Your complete health telemetry from birth to present is synchronized across <strong>14 medical networks</strong> with zero missing logs.</p>
+
+            <div class="hero-stats">
+              <div class="stat-pill">
+                <i data-lucide="calendar"></i>
+                <div>
+                  <span class="stat-val" id="patient-stat-age">32 Yrs</span>
+                  <span class="stat-lbl">Lifetime Span</span>
+                </div>
+              </div>
+              <div class="stat-pill">
+                <i data-lucide="file-check-2"></i>
+                <div>
+                  <span class="stat-val" id="patient-stat-records">84 Records</span>
+                  <span class="stat-lbl">Digitized & Verified</span>
+                </div>
+              </div>
+              <div class="stat-pill">
+                <i data-lucide="heart-pulse"></i>
+                <div>
+                  <span class="stat-val" id="patient-stat-score">98.4%</span>
+                  <span class="stat-lbl">Health Index Score</span>
+                </div>
+              </div>
+              <div class="stat-pill">
+                <i data-lucide="shield"></i>
+                <div>
+                  <span class="stat-val">100% Sync</span>
+                  <span class="stat-lbl">HIPAA Vault Active</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="openScannerModal()">
+              <i data-lucide="scan-line"></i> Scan Paper Record
+            </button>
+            <button class="btn btn-secondary" onclick="exportHealthPassport()">
+              <i data-lucide="download"></i> Export Portable Record
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-time Vital Metrics & Analytics Grid -->
+      <div class="section-title">
+        <h3><i data-lucide="line-chart"></i> Personal Telemetry & Health Score</h3>
+        <span class="tag tag-live"><i data-lucide="wifi"></i> Live Telemetry</span>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card glass-card">
+          <div class="metric-header">
+            <span class="metric-title"><i data-lucide="heart" class="icon-red"></i> Heart Rate</span>
+            <span class="metric-badge status-good">Optimal</span>
+          </div>
+          <div class="metric-body">
+            <div class="metric-value"><span id="p-metric-hr">72</span> <span class="unit">BPM</span></div>
+            <div class="chart-wrapper"><canvas id="heartRateChart" height="65"></canvas></div>
+          </div>
+        </div>
+
+        <div class="metric-card glass-card">
+          <div class="metric-header">
+            <span class="metric-title"><i data-lucide="activity" class="icon-cyan"></i> Blood Pressure</span>
+            <span class="metric-badge status-good">Normal</span>
+          </div>
+          <div class="metric-body">
+            <div class="metric-value"><span id="p-metric-bp">118/78</span> <span class="unit">mmHg</span></div>
+            <div class="chart-wrapper"><canvas id="bpChart" height="65"></canvas></div>
+          </div>
+        </div>
+
+        <div class="metric-card glass-card">
+          <div class="metric-header">
+            <span class="metric-title"><i data-lucide="droplet" class="icon-amber"></i> Fasting Glucose</span>
+            <span class="metric-badge status-good">Optimal</span>
+          </div>
+          <div class="metric-body">
+            <div class="metric-value"><span id="p-metric-glucose">92</span> <span class="unit">mg/dL</span></div>
+            <div class="chart-wrapper"><canvas id="glucoseChart" height="65"></canvas></div>
+          </div>
+        </div>
+
+        <div class="metric-card glass-card">
+          <div class="metric-header">
+            <span class="metric-title"><i data-lucide="moon" class="icon-purple"></i> Sleep & HRV</span>
+            <span class="metric-badge status-good">7h 45m</span>
+          </div>
+          <div class="metric-body">
+            <div class="metric-value">62 <span class="unit">ms HRV</span></div>
+            <div class="chart-wrapper"><canvas id="sleepChart" height="65"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Dual Grid: Lifetime History & Routines/Prescriptions -->
+      <div class="two-column-layout">
+
+        <!-- Left Column: Lifetime History Feed -->
+        <div class="layout-main">
+          <div class="card glass-card shadow-lg">
+            <div class="card-header">
+              <div>
+                <h3><i data-lucide="history"></i> Unified Lifetime Health History (Birth → Present)</h3>
+                <p class="card-subtitle">Aggregated from pediatric clinics, hospitals, labs, and uploaded paper records</p>
+              </div>
+
+              <div class="history-controls">
+                <select id="filter-category" class="select-input" onchange="filterTimeline()">
+                  <option value="all">All Categories</option>
+                  <option value="Immunization">Immunizations</option>
+                  <option value="Surgery">Surgeries & Procedures</option>
+                  <option value="Lab Report">Lab Tests & Imaging</option>
+                  <option value="Prescription">Prescriptions</option>
+                  <option value="Pediatric">Pediatric (0-18 yrs)</option>
+                  <option value="Scanned">OCR Scanned Paperwork</option>
+                </select>
+
+                <div class="search-box">
+                  <i data-lucide="search"></i>
+                  <input type="text" id="search-timeline" placeholder="Search diagnosis, doctor, clinic..." onkeyup="filterTimeline()">
+                </div>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="timeline" id="timeline-container">
+                <!-- Dynamic timeline items loaded by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Routines, Prescriptions & Emergency Card -->
+        <div class="layout-side">
+          <div class="card glass-card">
+            <div class="card-header">
+              <h3><i data-lucide="bell"></i> Health Routines</h3>
+              <button class="btn-icon" onclick="openAddReminderModal()"><i data-lucide="plus"></i></button>
+            </div>
+            <div class="card-body">
+              <div id="reminders-list" class="reminders-list"></div>
+            </div>
+          </div>
+
+          <div class="card glass-card">
+            <div class="card-header">
+              <div>
+                <h3><i data-lucide="pill"></i> E-Prescriptions</h3>
+                <span class="card-subtitle">Active assignments</span>
+              </div>
+              <span class="badge badge-purple" id="rx-count-badge">2 Active</span>
+            </div>
+            <div class="card-body">
+              <div id="prescriptions-list" class="prescriptions-list"></div>
+            </div>
+          </div>
+
+          <div class="card emergency-card glass-card">
+            <div class="card-header border-none">
+              <div class="emergency-title">
+                <i data-lucide="shield-alert" class="pulse-icon"></i>
+                <div>
+                  <h3>Emergency Health Card</h3>
+                  <span class="card-subtitle">108 Ambulance Dispatch Verification</span>
+                </div>
+              </div>
+              <span class="blood-type-badge" id="p-card-blood">O+ POSITIVE</span>
+            </div>
+            <div class="card-body">
+              <div class="emergency-grid">
+                <div class="em-item">
+                  <span class="em-lbl">Known Allergies</span>
+                  <span class="em-val highlight-danger" id="p-card-allergies">Penicillin, Latex</span>
+                </div>
+                <div class="em-item">
+                  <span class="em-lbl">Primary Emergency Contact (ICE)</span>
+                  <span class="em-val" id="p-card-ice">Mark Jenkins (Spouse) • +91 98765 43210</span>
+                </div>
+              </div>
+              <div class="qr-preview-box">
+                <div class="qr-mock"><i data-lucide="qr-code"></i></div>
+                <div class="qr-text">
+                  <strong>Secure QR Rescuer Access</strong>
+                  <span>Scan with 108 Paramedic terminal to unlock profile.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ==================== DOCTOR / PROVIDER PORTAL ==================== -->
+    <section id="doctor-portal" class="portal-view">
+
+      <div class="doc-header-banner glass-card">
+        <div class="doc-welcome">
+          <div class="doc-avatar">
+            <i data-lucide="stethoscope"></i>
+          </div>
+          <div>
+            <h2>Provider Clinical Workspace</h2>
+            <p>Dr. Alexander Wright, MD • Senior Cardiologist, Fortis Healthcare (NPI: 1982736450)</p>
+          </div>
+        </div>
+        <div class="doc-status-indicators">
+          <span class="badge badge-success"><i data-lucide="check-circle"></i> Authenticated FHIR Node</span>
+          <span class="badge badge-blue"><i data-lucide="users"></i> <span id="roster-count-text">5 Active Patients Assigned</span></span>
+        </div>
+      </div>
+
+      <!-- DOCTOR MULTI-PATIENT ROSTER SWITCHER SECTION -->
+      <div class="card glass-card highlight-card">
+        <div class="card-header">
+          <div>
+            <h3><i data-lucide="users"></i> Active Patient Caseload Roster</h3>
+            <p class="card-subtitle">Select a patient below to inspect their full lifetime dossier, order cross-provider queries, or assign e-prescriptions.</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="patient-roster-grid" id="doctor-patient-roster">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Cross-Provider Historical Data Retrieval Module -->
+      <div class="card glass-card">
+        <div class="card-header">
+          <div>
+            <h3><i data-lucide="network"></i> Cross-Provider Historical Record Retrieval Protocol</h3>
+            <p class="card-subtitle">Query lifetime medical records across federal & regional health exchange networks</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="retrieval-bar">
+            <div class="input-group">
+              <i data-lucide="user-search"></i>
+              <input type="text" id="patient-search-input" class="input-text" value="HG-8904-2026" placeholder="Enter HealthID / PIN...">
+            </div>
+            <button class="btn btn-primary btn-lg" onclick="executeCrossProviderRetrieval()">
+              <i data-lucide="refresh-cw" id="retrieval-spin-icon"></i> Query 18 Regional Provider Nodes
+            </button>
+          </div>
+
+          <div id="retrieval-progress-box" class="retrieval-progress-box hidden">
+            <div class="progress-info">
+              <span id="retrieval-step-text">Initiating OAuth2 & Zero-Knowledge Handshake...</span>
+              <span id="retrieval-pct">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div id="retrieval-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+            </div>
+
+            <div class="provider-nodes-grid" id="provider-nodes-grid">
+              <div class="node-item" id="node-1"><i data-lucide="loader-2" class="spin"></i> AIIMS New Delhi Registry</div>
+              <div class="node-item" id="node-2"><i data-lucide="loader-2" class="spin"></i> Apollo Hospitals Network</div>
+              <div class="node-item" id="node-3"><i data-lucide="loader-2" class="spin"></i> Fortis Healthcare HIE</div>
+              <div class="node-item" id="node-4"><i data-lucide="loader-2" class="spin"></i> Max Healthcare Network</div>
+              <div class="node-item" id="node-5"><i data-lucide="loader-2" class="spin"></i> SRL Diagnostics Node</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clinical Workspace Dual Columns -->
+      <div class="two-column-layout">
+
+        <!-- Active Patient Workspace -->
+        <div class="layout-main">
+          <div class="card glass-card">
+            <div class="card-header">
+              <div>
+                <h3><i data-lucide="file-text"></i> Clinical Dossier: <span id="doc-active-patient-name" class="text-gradient">Sarah Jenkins</span></h3>
+                <span class="card-subtitle" id="doc-active-patient-subtitle">DOB: 11/14/1994 (Age 32) • Gender: Female • Blood Group: O+</span>
+              </div>
+              <button class="btn btn-sm btn-outline" onclick="printClinicalSummary()"><i data-lucide="printer"></i> Print Dossier</button>
+            </div>
+            <div class="card-body">
+              <div class="clinical-overview-grid">
+                <div class="clinical-box">
+                  <span class="box-lbl"><i data-lucide="alert-circle" class="text-danger"></i> High-Risk Clinical Alerts</span>
+                  <ul class="clinical-list" id="doc-active-patient-alerts">
+                    <!-- Populated dynamically -->
+                  </ul>
+                </div>
+
+                <div class="clinical-box">
+                  <span class="box-lbl"><i data-lucide="history"></i> Key Historical Surgical Milestones</span>
+                  <ul class="clinical-list" id="doc-active-patient-milestones">
+                    <!-- Populated dynamically -->
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Doctor's Patient Record Feed -->
+              <h4 class="sub-heading"><i data-lucide="list"></i> Synced Lifetime Encounters & Medical Logs</h4>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Category</th>
+                      <th>Facility / Provider</th>
+                      <th>Diagnosis / Procedure</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="doctor-records-tbody">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doctor Action: Online E-Prescription Assignment System -->
+        <div class="layout-side">
+          <div class="card glass-card highlight-border">
+            <div class="card-header">
+              <div>
+                <h3><i data-lucide="pen-tool"></i> Assign Digital E-Prescription</h3>
+                <p class="card-subtitle">Prescribing for: <strong id="doc-prescribe-target" class="text-gradient">Sarah Jenkins</strong></p>
+              </div>
+            </div>
+            <div class="card-body">
+              <form id="rx-assignment-form" onsubmit="handleAssignPrescription(event)">
+                <div class="form-group">
+                  <label class="form-label">Medication Name & Strength *</label>
+                  <input type="text" id="rx-name" class="input-text" placeholder="e.g., Atorvastatin 20mg" required>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Dosage Instructions *</label>
+                    <input type="text" id="rx-dosage" class="input-text" placeholder="e.g., 1 Tablet daily" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Refills Allowed *</label>
+                    <select id="rx-refills" class="select-input">
+                      <option value="0">0 (No Refills)</option>
+                      <option value="1">1 Refill</option>
+                      <option value="3" selected>3 Refills</option>
+                      <option value="6">6 Refills</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Diagnosis / Indication</label>
+                  <input type="text" id="rx-indication" class="input-text" placeholder="e.g., Primary Hypertension">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Pharmacy Fulfillment Network</label>
+                  <select id="rx-pharmacy" class="select-input">
+                    <option value="Apollo Pharmacy (Connaught Place)">Apollo Pharmacy (Connaught Place)</option>
+                    <option value="MedPlus Pharmacy Network">MedPlus Pharmacy Network</option>
+                    <option value="Tata 1mg Direct Home Delivery">Tata 1mg Direct Home Delivery</option>
+                  </select>
+                </div>
+
+                <div class="signature-box">
+                  <div class="sig-header">
+                    <i data-lucide="key"></i>
+                    <span>Provider Digital RSA-4096 Signature</span>
+                  </div>
+                  <div class="sig-code">SHA256: 9f8a...3b21 [AUTHORIZED BY DR. A. WRIGHT]</div>
+                </div>
+
+                <button type="submit" class="btn btn-purple btn-block btn-lg">
+                  <i data-lucide="send"></i> Assign E-Prescription
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ==================== SECURITY & AUDIT LEDGER PORTAL ==================== -->
+    <section id="ledger-portal" class="portal-view">
+      <div class="card glass-card">
+        <div class="card-header">
+          <div>
+            <h3><i data-lucide="shield-check"></i> Continuous Security Optimization & Audit Trail</h3>
+            <p class="card-subtitle">Real-time immutable cryptographic audit log for all health data access events.</p>
+          </div>
+          <span class="badge badge-live"><i data-lucide="radio"></i> Live Monitoring</span>
+        </div>
+        <div class="card-body">
+
+          <div class="stats-counter-grid">
+            <div class="counter-card">
+              <span class="counter-title">Zero-Trust Latency</span>
+              <span class="counter-num">1.4 ms</span>
+              <span class="counter-desc">Sub-millisecond verification</span>
+            </div>
+            <div class="counter-card">
+              <span class="counter-title">Compression Ratio</span>
+              <span class="counter-num">4.2 : 1</span>
+              <span class="counter-desc">Lossless medical imaging</span>
+            </div>
+            <div class="counter-card">
+              <span class="counter-title">Network Uptime SLA</span>
+              <span class="counter-num">99.999%</span>
+              <span class="counter-desc">Multi-region active cluster</span>
+            </div>
+            <div class="counter-card">
+              <span class="counter-title">HIPAA Audit Hash</span>
+              <span class="counter-num text-gradient">Valid</span>
+              <span class="counter-desc">2,840 Confirmations</span>
+            </div>
+          </div>
+
+          <h4 class="sub-heading margin-top-lg"><i data-lucide="terminal"></i> Immutable Security Ledger Logs</h4>
+          <div class="table-responsive">
+            <table class="data-table monospace-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Event Type</th>
+                  <th>Actor / Entity</th>
+                  <th>Resource Target</th>
+                  <th>Encrypted Block Hash</th>
+                  <th>Compliance Status</th>
+                </tr>
+              </thead>
+              <tbody id="audit-log-tbody"></tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal: Document OCR Scanner -->
+  <div id="scanner-modal" class="modal-overlay">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i data-lucide="scan-line" class="icon-purple"></i>
+          <div>
+            <h3>Integrated AI Document Scanner</h3>
+            <span>Digitize paper health records, prescriptions, and lab tests</span>
+          </div>
+        </div>
+        <button class="btn-close" onclick="closeScannerModal()"><i data-lucide="x"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="drop-zone" id="drop-zone" onclick="triggerFileSelect()">
+          <input type="file" id="file-input" class="hidden-file-input" accept="image/*,.pdf" onchange="handleFileSelected(event)">
+          
+          <div id="scanner-idle-state" class="drop-zone-content">
+            <i data-lucide="upload-cloud" class="upload-icon"></i>
+            <h4>Drag & drop paper medical record, or click to upload</h4>
+            <p>Supports JPG, PNG, PDF reports, hand-written clinic notes, and lab charts.</p>
+            <span class="badge badge-outline">OCR Auto-Detection (ICD-10 / LOINC / RxNorm)</span>
+          </div>
+
+          <div id="scanner-active-state" class="scanner-preview-container hidden">
+            <div class="scanner-image-wrapper">
+              <img id="scanned-image-preview" src="" alt="Document Preview">
+              <div class="scanner-laser-line"></div>
+              <div class="ocr-bounding-box box-1"></div>
+              <div class="ocr-bounding-box box-2"></div>
+            </div>
+            <div class="scan-status-overlay">
+              <i data-lucide="loader-2" class="spin icon-lg icon-purple"></i>
+              <h4 id="ocr-status-title">Analyzing Medical Typography...</h4>
+              <p id="ocr-status-desc">Extracting doctor signature, dates, diagnostic codes, and dosage details...</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="ocr-results-box" class="ocr-results-box hidden">
+          <div class="results-header">
+            <i data-lucide="check-circle-2" class="text-positive"></i>
+            <h4>Digitized & Structured Record Output</h4>
+          </div>
+          <div class="parsed-fields-grid">
+            <div class="field-item">
+              <span class="field-label">Detected Category:</span>
+              <span id="ocr-out-cat" class="field-value badge badge-purple">Lab Report</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Document Date:</span>
+              <span id="ocr-out-date" class="field-value">August 12, 2026</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Provider / Facility:</span>
+              <span id="ocr-out-facility" class="field-value">Metropolitan Diagnostic Labs</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">ICD-10 / LOINC Code:</span>
+              <span id="ocr-out-code" class="field-value">LOINC 24357-6 (Lipid Panel)</span>
+            </div>
+            <div class="field-item full-width">
+              <span class="field-label">Extracted Clinical Summary:</span>
+              <p id="ocr-out-summary" class="field-value-text">Total Cholesterol: 185 mg/dL, HDL: 58 mg/dL, LDL: 104 mg/dL, Triglycerides: 115 mg/dL. Normal cardiac risk index.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeScannerModal()">Cancel</button>
+        <button class="btn btn-primary" id="btn-save-scanned" onclick="commitScannedRecord()" disabled>
+          <i data-lucide="plus-circle"></i> Attach to Lifetime Timeline Vault
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Routine Reminder -->
+  <div id="reminder-modal" class="modal-overlay">
+    <div class="modal-card glass-card modal-sm">
+      <div class="modal-header">
+        <h3><i data-lucide="bell-plus"></i> Add Health Routine Reminder</h3>
+        <button class="btn-close" onclick="closeAddReminderModal()"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="add-reminder-form" onsubmit="handleAddReminder(event)">
+          <div class="form-group">
+            <label class="form-label">Reminder Title *</label>
+            <input type="text" id="rem-title" class="input-text" placeholder="e.g., Evening Omega-3 Supplement" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <select id="rem-cat" class="select-input">
+                <option value="Medication">Medication</option>
+                <option value="Routine Checkup">Checkup / Appointment</option>
+                <option value="Vaccination">Vaccine Booster</option>
+                <option value="Lifestyle">Fitness & Hydration</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Time</label>
+              <input type="time" id="rem-time" class="input-text" value="20:00" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Frequency</label>
+            <select id="rem-freq" class="select-input">
+              <option value="Daily">Daily</option>
+              <option value="Weekly">Weekly</option>
+              <option value="Monthly">Monthly</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block margin-top-md">
+            <i data-lucide="check"></i> Create Routine Reminder
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Emergency 108 SOS Alert Screen -->
+  <div id="emergency-modal" class="modal-overlay emergency-overlay">
+    <div class="modal-card glass-card emergency-dialog">
+      <div class="emergency-header">
+        <i data-lucide="alert-octagon" class="emergency-big-icon"></i>
+        <h2>INDIAN EMERGENCY AMBULANCE PORTAL ACTIVE (108 / 112)</h2>
+        <p>Transmitting real-time GPS coordinates & medical record key to National Emergency Response Center.</p>
+      </div>
+
+      <div class="emergency-body">
+        <div class="emergency-vital-banner">
+          <div class="ev-item">
+            <span class="ev-lbl">Patient Name</span>
+            <span class="ev-val" id="em-modal-name">Sarah Jenkins</span>
+          </div>
+          <div class="ev-item">
+            <span class="ev-lbl">Blood Group</span>
+            <span class="ev-val blood-highlight" id="em-modal-blood">O+ POSITIVE</span>
+          </div>
+          <div class="ev-item">
+            <span class="ev-lbl">Critical Allergy</span>
+            <span class="ev-val allergy-highlight" id="em-modal-allergy">PENICILLIN</span>
+          </div>
+        </div>
+
+        <div class="dispatch-status-box">
+          <div class="dispatch-step done">
+            <i data-lucide="check-circle-2"></i>
+            <span>108 Indian National Emergency Ambulance Beacon Transmitted</span>
+          </div>
+          <div class="dispatch-step done">
+            <i data-lucide="check-circle-2"></i>
+            <span>Family ICE Emergency Contact (<span id="em-modal-ice-display">+91 98765 43210</span>) Notified via Emergency SMS</span>
+          </div>
+          <div class="dispatch-step active">
+            <i data-lucide="loader-2" class="spin"></i>
+            <span>Connecting to Nearest 108 ALS Ambulance Dispatch Control Room...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="emergency-actions">
+        <button class="btn btn-secondary" onclick="closeEmergencyPortal()">Dismiss Emergency Mode</button>
+        <button class="btn btn-emergency-call" onclick="triggerEmergencyCall()">
+          <i data-lucide="phone-call"></i> Call 108 Ambulance Dispatch Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic JS -->
+  <script src="app.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>
